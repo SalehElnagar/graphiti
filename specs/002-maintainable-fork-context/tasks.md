@@ -27,17 +27,17 @@
 
 ## Phase 5: Fork And Automation
 
-- [ ] T014 Create `SalehElnagar/graphiti` and publish upstream-compatible and runtime branches
-- [ ] T015 Open the required upstream RFC and focused draft pull request
-- [ ] T016 Create the Wednesday 10:00 America/Toronto local Codex automation
+- [X] T014 Create `SalehElnagar/graphiti` and publish upstream-compatible and runtime branches
+- [X] T015 Open the required upstream RFC and focused draft pull request
+- [X] T016 Create the Wednesday 10:00 America/Toronto local Codex automation
 
 ## Phase 6: Verification
 
-- [ ] T017 Run checker and focused hermetic regression tests
-- [ ] T018 Run authoritative no-database core and MCP unit gates
-- [ ] T019 Run clean-code, test, documentation, and secret-scan reviews
-- [ ] T020 Verify the existing Graphiti MCP health and scoped retrieval capability without changing its runtime pin
-- [ ] T021 Run convergence and record any remaining activation prerequisite
+- [X] T017 Run checker and focused hermetic regression tests
+- [X] T018 Run authoritative no-database core and MCP unit gates
+- [X] T019 Run clean-code, test, documentation, and secret-scan reviews
+- [X] T020 Verify the existing Graphiti MCP health and scoped retrieval capability without changing its runtime pin
+- [X] T021 Run convergence and record any remaining activation prerequisite
 
 ## Dependencies
 

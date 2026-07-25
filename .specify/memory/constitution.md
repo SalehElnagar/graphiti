@@ -47,9 +47,9 @@ deployments.
 The maintained fork MUST record its upstream repository and exact upstream base.
 Fork-only changes MUST remain reviewable as a bounded commit series on a named
 runtime branch; the fork's default branch MUST remain suitable for comparing
-with upstream. Local runtime processes MUST use an immutable checkout or worktree
-at an explicitly pinned commit and MUST NOT depend on an actively edited
-development checkout.
+with upstream. Runtime promotion MUST use an immutable checkout or worktree at
+an explicitly pinned commit and MUST NOT point a promoted service at an actively
+edited development checkout.
 
 ### VII. Controlled Upgrade Promotion
 Automated upstream maintenance MUST be read-only with respect to credentials,

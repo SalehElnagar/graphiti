@@ -3,7 +3,11 @@ from types import SimpleNamespace
 
 import pytest
 
-from scripts.graphiti_project_context import ProjectContextError, collect_project_context
+from scripts.graphiti_project_context import (
+    ProjectContextError,
+    ProjectContextRequest,
+    collect_project_context,
+)
 
 
 class FakeSession:
@@ -30,11 +34,13 @@ async def test_collects_health_and_context_with_one_explicit_group():
 
     result = await collect_project_context(
         session,
-        group_id='harmony-cloud-shared-brain',
-        query='current architecture and status',
-        max_episodes=5,
-        max_nodes=6,
-        max_facts=7,
+        ProjectContextRequest(
+            group_id='harmony-cloud-shared-brain',
+            query='current architecture and status',
+            max_episodes=5,
+            max_nodes=6,
+            max_facts=7,
+        ),
     )
 
     assert result == {
@@ -77,8 +83,7 @@ async def test_rejects_missing_project_group(group_id: str):
     with pytest.raises(ProjectContextError, match='group_id'):
         await collect_project_context(
             FakeSession(),
-            group_id=group_id,
-            query='status',
+            ProjectContextRequest(group_id=group_id, query='status'),
         )
 
 
@@ -96,6 +101,5 @@ async def test_rejects_mcp_error_response():
     with pytest.raises(ProjectContextError, match='get_episodes'):
         await collect_project_context(
             ErrorSession(),
-            group_id='project-a',
-            query='status',
+            ProjectContextRequest(group_id='project-a', query='status'),
         )

@@ -7,6 +7,7 @@ import argparse
 import asyncio
 import json
 import sys
+from dataclasses import dataclass
 from typing import Any, Protocol
 
 
@@ -16,6 +17,15 @@ class ProjectContextError(RuntimeError):
 
 class ToolSession(Protocol):
     async def call_tool(self, name: str, arguments: dict[str, object]) -> Any: ...
+
+
+@dataclass(frozen=True)
+class ProjectContextRequest:
+    group_id: str
+    query: str
+    max_episodes: int = 10
+    max_nodes: int = 10
+    max_facts: int = 10
 
 
 def parse_tool_result(tool_name: str, result: Any) -> dict[str, Any]:
@@ -37,54 +47,57 @@ def parse_tool_result(tool_name: str, result: Any) -> dict[str, Any]:
     return payload
 
 
-async def collect_project_context(
-    session: ToolSession,
-    *,
-    group_id: str,
-    query: str,
-    max_episodes: int = 10,
-    max_nodes: int = 10,
-    max_facts: int = 10,
+async def call_json_tool(
+    session: ToolSession, tool_name: str, arguments: dict[str, object]
 ) -> dict[str, Any]:
-    group_id = group_id.strip()
+    return parse_tool_result(tool_name, await session.call_tool(tool_name, arguments))
+
+
+def validated_group_id(request: ProjectContextRequest) -> str:
+    group_id = request.group_id.strip()
     if not group_id:
         raise ProjectContextError('group_id must be a non-empty explicit project identifier')
-    if not query.strip():
+    if not request.query.strip():
         raise ProjectContextError('query must be non-empty')
-    if min(max_episodes, max_nodes, max_facts) <= 0:
+    if min(request.max_episodes, request.max_nodes, request.max_facts) <= 0:
         raise ProjectContextError('result limits must be positive integers')
+    return group_id
 
-    status = parse_tool_result('get_status', await session.call_tool('get_status', {}))
-    episodes = parse_tool_result(
-        'get_episodes',
-        await session.call_tool(
-            'get_episodes',
-            {'group_ids': group_id, 'max_episodes': max_episodes},
-        ),
-    )
-    nodes = parse_tool_result(
-        'search_nodes',
-        await session.call_tool(
+
+def scoped_tool_calls(
+    request: ProjectContextRequest, group_id: str
+) -> tuple[tuple[str, dict[str, object]], ...]:
+    return (
+        ('get_status', {}),
+        ('get_episodes', {'group_ids': group_id, 'max_episodes': request.max_episodes}),
+        (
             'search_nodes',
-            {'query': query, 'group_ids': group_id, 'max_nodes': max_nodes},
+            {'query': request.query, 'group_ids': group_id, 'max_nodes': request.max_nodes},
         ),
-    )
-    facts = parse_tool_result(
-        'search_memory_facts',
-        await session.call_tool(
+        (
             'search_memory_facts',
-            {'query': query, 'group_ids': group_id, 'max_facts': max_facts},
+            {'query': request.query, 'group_ids': group_id, 'max_facts': request.max_facts},
         ),
     )
 
+
+async def collect_project_context(
+    session: ToolSession,
+    request: ProjectContextRequest,
+) -> dict[str, Any]:
+    group_id = validated_group_id(request)
+    payloads = {
+        tool_name: await call_json_tool(session, tool_name, arguments)
+        for tool_name, arguments in scoped_tool_calls(request, group_id)
+    }
     return {
         'authority': 'derived_recall',
         'group_id': group_id,
-        'query': query,
-        'service': status,
-        'episodes': episodes.get('episodes', []),
-        'nodes': nodes.get('nodes', []),
-        'facts': facts.get('facts', []),
+        'query': request.query,
+        'service': payloads['get_status'],
+        'episodes': payloads['get_episodes'].get('episodes', []),
+        'nodes': payloads['search_nodes'].get('nodes', []),
+        'facts': payloads['search_memory_facts'].get('facts', []),
     }
 
 
@@ -104,11 +117,13 @@ async def collect_from_http(args: argparse.Namespace) -> dict[str, Any]:
         await session.initialize()
         return await collect_project_context(
             session,
-            group_id=args.group_id,
-            query=args.query,
-            max_episodes=args.max_episodes,
-            max_nodes=args.max_nodes,
-            max_facts=args.max_facts,
+            ProjectContextRequest(
+                group_id=args.group_id,
+                query=args.query,
+                max_episodes=args.max_episodes,
+                max_nodes=args.max_nodes,
+                max_facts=args.max_facts,
+            ),
         )
 
 
