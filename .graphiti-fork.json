@@ -1,0 +1,24 @@
+{
+  "schema_version": "1",
+  "upstream_repository": "https://github.com/getzep/graphiti.git",
+  "fork_repository": "https://github.com/SalehElnagar/graphiti.git",
+  "upstream_branch": "main",
+  "runtime_branch": "saleh/runtime",
+  "update_channel": "stable-plus-canary",
+  "patches": [
+    {
+      "id": "fixed-falkor-record-routing",
+      "purpose": "Keep a configured Falkor graph fixed while group_id scopes records"
+    }
+  ],
+  "promotion": {
+    "required_checks": [
+      "fork-state-unit",
+      "fixed-falkor-record-routing",
+      "mcp-configuration",
+      "authoritative-no-database-unit"
+    ],
+    "automatic_merge": false,
+    "automatic_deploy": false
+  }
+}
