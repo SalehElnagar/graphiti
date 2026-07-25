@@ -1,0 +1,17 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Graphiti Fork State",
+  "type": "object",
+  "required": ["status", "upstream_ref", "runtime_ref", "merge_base"],
+  "properties": {
+    "status": {
+      "enum": ["aligned", "locally_ahead", "update_available", "diverged"]
+    },
+    "upstream_ref": {"type": "string"},
+    "runtime_ref": {"type": "string"},
+    "upstream_commit": {"type": "string"},
+    "runtime_commit": {"type": "string"},
+    "merge_base": {"type": "string"}
+  },
+  "additionalProperties": false
+}
